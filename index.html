@@ -147,7 +147,7 @@ function checkCollision(){
     let distance=Math.hypot(player.x-finish.x,player.y-finish.y);
     if(distance<20 && !won){
         won=true;
-        window.location.href="stage1completestage2.now();
+        window.location.href = "?stage2=" + Date.now();
     }
 }
 
