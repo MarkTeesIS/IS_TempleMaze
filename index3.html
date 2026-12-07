@@ -38,12 +38,13 @@ mummyImage.src = "images/mummy.png";
 
 const maze = [
     "#####################",
-    "#......#......#.....#",
-    "###.#####.###.#.###.#",
-    "#...#.....#...#.#...#",
-    "#.###.#####.#...#.###",
-    "#.......#...#.#.#...#",
+    "#...#.......#.......#",
+    "###.#.#####.#.#####.#",
+    "#...#.#...#.#.....#.#",
+    "#.###.#.#.#.#####.#.#",
+    "#.....#.#.........#.#",
     "#####################"
+];
 ];
 
 function getScale(){
@@ -88,6 +89,7 @@ let finish = {
 
 let dragging = false;
 let won = false;
+
 let dragOffsetX = 0;
 let dragOffsetY = 0;
 
@@ -119,7 +121,13 @@ function draw(){
     }
 
     drawCenteredImage(mummyImage,finish.x,finish.y,cell*0.7,cell*0.6);
-    drawCenteredImage(maskImage,player.x,player.y,cell*0.55,cell*0.65);
+    drawCenteredImage(
+        maskImage,
+        player.x,
+        player.y,
+        cell * 0.55,
+        cell * 0.65
+    );
 
     requestAnimationFrame(draw);
 }
@@ -145,10 +153,14 @@ function checkCollision(){
     }
 
     let distance=Math.hypot(player.x-finish.x,player.y-finish.y);
-    if(distance<20 && !won){
-        won=true;
-        window.location.href="?complete="+Date.now();
-    }
+if(distance < 20 && !won){
+
+    won = true;
+
+    window.location.href = "complete" + Date.now();
+
+}
+
 }
 
 function reset(){
