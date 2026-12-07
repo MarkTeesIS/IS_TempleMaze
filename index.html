@@ -105,9 +105,7 @@ function draw(){
             if(maze[y][x]=="#"){
                 ctx.fillStyle="#333333";
                 ctx.fillRect(offsetX+x*cell,offsetY+y*cell,cell,cell);
-                ctx.strokeStyle = "#D4AF37";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+
             }
         }
     }
