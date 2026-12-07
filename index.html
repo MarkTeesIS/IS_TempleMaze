@@ -64,24 +64,26 @@ function getOffset(){
 const cell = 100;
 );
 
+// =====================
+// Maze position
+// =====================
+
+// Maze fills 90% of the available area
+const maxMazeWidth = BASE_WIDTH * 0.9;
+const maxMazeHeight = BASE_HEIGHT * 0.9;
+
+// Automatically size cells to fit
+const cell = Math.min(
+    maxMazeWidth / maze[0].length,
+    maxMazeHeight / maze.length
+);
+
 const mazeWidth = maze[0].length * cell;
 const mazeHeight = maze.length * cell;
 
+// Centre the maze
 const offsetX = (BASE_WIDTH - mazeWidth) / 2;
 const offsetY = (BASE_HEIGHT - mazeHeight) / 2;
-
-let player = {
-    x: offsetX + cell + cell / 2,
-    y: offsetY + cell + cell / 2,
-    width: cell * 0.45,
-    height: cell * 0.55
-};
-
-let start = { x:player.x, y:player.y };
-
-let finish = {
-    x:offsetX + (19 * cell) + cell / 2,
-    y:offsetY + (5 * cell) + cell / 2
 };
 
 let dragging = false;
