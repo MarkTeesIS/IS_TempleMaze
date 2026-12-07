@@ -89,8 +89,6 @@ let finish = {
 let dragging = false;
 let won = false;
 
-let playerVisible = true;
-
 let dragOffsetX = 0;
 let dragOffsetY = 0;
 
@@ -122,8 +120,6 @@ function draw(){
     }
 
     drawCenteredImage(mummyImage,finish.x,finish.y,cell*0.7,cell*0.6);
-    if (playerVisible) {
-
     drawCenteredImage(
         maskImage,
         player.x,
@@ -158,10 +154,9 @@ function checkCollision(){
     }
 
     let distance=Math.hypot(player.x-finish.x,player.y-finish.y);
-    if(distance < 20 && !won){
+if(distance < 20 && !won){
 
     won = true;
-    playerVisible = false;
 
     window.location.href = "?stage2=" + Date.now();
 
