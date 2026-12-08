@@ -79,8 +79,6 @@ if (Math.hypot(player.x - finish.x, player.y - finish.y) < 20 && !won) {
 
     window.location.href = "complete.html?t=" + Date.now();
 
-}
-
 function getTouchPosition(e){
 let r=canvas.getBoundingClientRect(),s=getScale(),o=getOffset();
 return{x:(e.clientX-r.left-o.x)/s,y:(e.clientY-r.top-o.y)/s};
