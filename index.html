@@ -3,48 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <style>
-html,body{
-margin:0;
-width:100%;
-height:100%;
-overflow:hidden;
-touch-action:none;
-background:transparent;
+html, body {
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    touch-action:none;
+    overscroll-behavior:none;
+    background:transparent;
 }
 
-canvas{
-display:block;
-width:100%;
-height:100%;
-touch-action:none;
+canvas {
+    display:block;
+    width:100vw;
+    height:100vh;
+    touch-action:none;
 }
 </style>
 </head>
 
 <body>
-
 <canvas id="game"></canvas>
 
 <script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
 
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
+canvas.width = 1920;
+canvas.height = 1080;
 
-const BASE_WIDTH=1920;
-const BASE_HEIGHT=1080;
+const BASE_WIDTH = 1920;
+const BASE_HEIGHT = 1080;
 
-canvas.width=BASE_WIDTH;
-canvas.height=BASE_HEIGHT;
-
-
-let maskImage=new Image();
-maskImage.src="images/pickaxe.png";
-
-let mummyImage=new Image();
-mummyImage.src="images/cave.png";
+canvas.addEventListener("pointerdown", e => e.preventDefault(), {passive:false});
+canvas.addEventListener("pointermove", e => e.preventDefault(), {passive:false});
+canvas.addEventListener("pointerup", e => e.preventDefault(), {passive:false});
+canvas.addEventListener("pointercancel", e => e.preventDefault(), {passive:false});
 
 
-const maze=[
+let maskImage = new Image();
+maskImage.src = "images/pickaxe.png";
+
+let caveImage = new Image();
+caveImage.src = "images/cave.png";
+
+
+const maze = [
 "#####################",
 "#....#........#.....#",
 "###.#####.###.#.###.#",
@@ -56,335 +60,260 @@ const maze=[
 
 
 function getScale(){
-return Math.min(
-canvas.clientWidth/BASE_WIDTH,
-canvas.clientHeight/BASE_HEIGHT
-);
+    return Math.min(
+        canvas.clientWidth / BASE_WIDTH,
+        canvas.clientHeight / BASE_HEIGHT
+    );
 }
 
 
 function getOffset(){
+    let scale = getScale();
 
-let s=getScale();
-
-return {
-x:(canvas.clientWidth-BASE_WIDTH*s)/2,
-y:(canvas.clientHeight-BASE_HEIGHT*s)/2
-};
-
+    return {
+        x:(canvas.clientWidth - BASE_WIDTH * scale) / 2,
+        y:(canvas.clientHeight - BASE_HEIGHT * scale) / 2
+    };
 }
 
 
-const cell=Math.min(
-BASE_WIDTH/(maze[0].length+2),
-BASE_HEIGHT/(maze.length+2)
+const cell = Math.min(
+    BASE_WIDTH / (maze[0].length + 2),
+    BASE_HEIGHT / (maze.length + 2)
 );
 
 
-const mazeWidth=maze[0].length*cell;
-const mazeHeight=maze.length*cell;
-
-const offsetX=(BASE_WIDTH-mazeWidth)/2;
-const offsetY=(BASE_HEIGHT-mazeHeight)/2;
+const offsetX = (BASE_WIDTH - maze[0].length * cell) / 2;
+const offsetY = (BASE_HEIGHT - maze.length * cell) / 2;
 
 
-let player={
-x:offsetX+cell*1.5,
-y:offsetY+cell*1.5,
-width:cell*.4,
-height:cell*.5
+let player = {
+    x:offsetX + cell + cell/2,
+    y:offsetY + cell + cell/2,
+    width:cell * 0.45,
+    height:cell * 0.55
 };
 
 
-let start={
-x:player.x,
-y:player.y
+let start = {
+    x:player.x,
+    y:player.y
 };
 
 
-// changed to an actual open cell
-let finish={
-x:offsetX+17*cell+cell/2,
-y:offsetY+5*cell+cell/2
+let finish = {
+    x:offsetX + 19 * cell + cell/2,
+    y:offsetY + 5 * cell + cell/2
 };
 
 
-let dragging=false;
-let won=false;
-
-let dragOffsetX=0;
-let dragOffsetY=0;
-
+let dragging = false;
+let won = false;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
 
 
 function drawCenteredImage(img,x,y,w,h){
-
-if(img.complete){
-ctx.drawImage(
-img,
-x-w/2,
-y-h/2,
-w,
-h
-);
+    if(img.complete){
+        ctx.drawImage(img,x-w/2,y-h/2,w,h);
+    }
 }
-
-}
-
 
 
 function draw(){
 
-ctx.setTransform(1,0,0,1,0,0);
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
 
-ctx.clearRect(
-0,
-0,
-canvas.width,
-canvas.height
-);
+    let scale = getScale();
+    let offset = getOffset();
 
-
-let s=getScale();
-let o=getOffset();
-
-ctx.setTransform(
-s,0,0,s,o.x,o.y
-);
+    ctx.setTransform(scale,0,0,scale,offset.x,offset.y);
 
 
-// maze
+    for(let y=0;y<maze.length;y++){
+        for(let x=0;x<maze[y].length;x++){
 
-for(let y=0;y<maze.length;y++){
+            if(maze[y][x]=="#"){
 
-for(let x=0;x<maze[y].length;x++){
+                ctx.fillStyle="#1C1917";
 
-if(maze[y][x]=="#"){
+                ctx.fillRect(
+                    offsetX+x*cell,
+                    offsetY+y*cell,
+                    cell,
+                    cell
+                );
 
-ctx.fillStyle="#1C1917";
+                ctx.strokeStyle="#292524";
+                ctx.lineWidth=4;
 
-ctx.fillRect(
-offsetX+x*cell,
-offsetY+y*cell,
-cell,
-cell
-);
+                ctx.strokeRect(
+                    offsetX+x*cell,
+                    offsetY+y*cell,
+                    cell,
+                    cell
+                );
+            }
+        }
+    }
 
 
-ctx.strokeStyle="#D4AF37";
-ctx.lineWidth=3;
+    drawCenteredImage(
+        caveImage,
+        finish.x,
+        finish.y,
+        cell*0.7,
+        cell*0.6
+    );
 
-ctx.strokeRect(
-offsetX+x*cell,
-offsetY+y*cell,
-cell,
-cell
-);
 
+    drawCenteredImage(
+        maskImage,
+        player.x,
+        player.y,
+        cell*0.55,
+        cell*0.65
+    );
 }
 
+
+function redraw(){
+    draw();
 }
-
-}
-
-
-// target
-
-drawCenteredImage(
-caveImage,
-finish.x,
-finish.y,
-cell*.7,
-cell*.6
-);
-
-
-// player
-
-drawCenteredImage(
-pickaxeImage,
-player.x,
-player.y,
-cell*.55,
-cell*.65
-);
-
-}
-
 
 
 function reset(){
 
-player.x=start.x;
-player.y=start.y;
+    player.x = start.x;
+    player.y = start.y;
+    dragging = false;
 
-dragging=false;
-
-draw();
-
+    redraw();
 }
-
 
 
 function checkCollision(){
 
-let left=player.x-player.width/2;
-let right=player.x+player.width/2;
-let top=player.y-player.height/2;
-let bottom=player.y+player.height/2;
+    let left = player.x-player.width/2;
+    let right = player.x+player.width/2;
+    let top = player.y-player.height/2;
+    let bottom = player.y+player.height/2;
 
 
-let startX=Math.floor((left-offsetX)/cell);
-let endX=Math.floor((right-offsetX)/cell);
+    let startCol = Math.floor((left-offsetX)/cell);
+    let endCol = Math.floor((right-offsetX)/cell);
 
-let startY=Math.floor((top-offsetY)/cell);
-let endY=Math.floor((bottom-offsetY)/cell);
-
-
-
-for(let y=startY;y<=endY;y++){
-
-for(let x=startX;x<=endX;x++){
-
-if(
-maze[y] &&
-maze[y][x]=="#"
-){
-
-reset();
-return;
-
-}
-
-}
-
-}
+    let startRow = Math.floor((top-offsetY)/cell);
+    let endRow = Math.floor((bottom-offsetY)/cell);
 
 
+    for(let y=startRow;y<=endRow;y++){
 
-if(
-Math.hypot(
-player.x-finish.x,
-player.y-finish.y
-)<cell*.35
-&&!won
-){
+        for(let x=startCol;x<=endCol;x++){
 
-won=true;
-
-window.location.href=
-"complete.html?t="+Date.now();
-
-}
+            if(maze[y] && maze[y][x]=="#"){
+                reset();
+                return;
+            }
+        }
+    }
 
 
+    if(
+        Math.hypot(
+            player.x-finish.x,
+            player.y-finish.y
+        ) < 20
+        &&
+        !won
+    ){
+
+        won = true;
+
+        window.location.href = "complete.html?t=" + Date.now();
+
+    }
 }
 
 
 
 function getTouchPosition(e){
 
-let rect=canvas.getBoundingClientRect();
+    let rect = canvas.getBoundingClientRect();
+    let scale = getScale();
+    let offset = getOffset();
 
-let scaleX=BASE_WIDTH/rect.width;
-let scaleY=BASE_HEIGHT/rect.height;
-
-
-return {
-
-x:(e.clientX-rect.left)*scaleX,
-y:(e.clientY-rect.top)*scaleY
-
-};
-
+    return {
+        x:(e.clientX-rect.left-offset.x)/scale,
+        y:(e.clientY-rect.top-offset.y)/scale
+    };
 }
 
 
 
-canvas.addEventListener(
-"pointerdown",
-e=>{
+canvas.addEventListener("pointerdown", e=>{
 
-let p=getTouchPosition(e);
+    e.preventDefault();
 
-
-if(
-Math.hypot(
-p.x-player.x,
-p.y-player.y
-)<120
-){
-
-dragging=true;
-
-dragOffsetX=player.x-p.x;
-dragOffsetY=player.y-p.y;
+    let pos = getTouchPosition(e);
 
 
-canvas.setPointerCapture(
-e.pointerId
-);
+    if(Math.hypot(pos.x-player.x,pos.y-player.y)<100){
 
-}
+        dragging = true;
 
-}
-);
+        dragOffsetX = player.x-pos.x;
+        dragOffsetY = player.y-pos.y;
+
+        canvas.setPointerCapture(e.pointerId);
+    }
+
+},{passive:false});
 
 
 
-canvas.addEventListener(
-"pointermove",
-e=>{
+canvas.addEventListener("pointermove", e=>{
+
+    e.preventDefault();
+
+    if(!dragging || won) return;
 
 
-if(!dragging || won)
-return;
+    let pos = getTouchPosition(e);
+
+    player.x = pos.x + dragOffsetX;
+    player.y = pos.y + dragOffsetY;
 
 
-let p=getTouchPosition(e);
+    checkCollision();
 
+    redraw();
 
-player.x=p.x+dragOffsetX;
-player.y=p.y+dragOffsetY;
-
-
-checkCollision();
-
-draw();
-
-
-}
-);
+},{passive:false});
 
 
 
-canvas.addEventListener(
-"pointerup",
-()=>{
+canvas.addEventListener("pointerup", ()=>{
 
-dragging=false;
+    dragging=false;
 
-}
-);
+},{passive:false});
 
 
 
-canvas.addEventListener(
-"pointercancel",
-()=>{
+canvas.addEventListener("pointercancel", ()=>{
 
-dragging=false;
+    dragging=false;
 
-}
-);
+},{passive:false});
 
 
 
-pickaxeImage.onload=draw;
-caveImage.onload=draw;
+maskImage.onload = redraw;
+caveImage.onload = redraw;
 
-draw();
-
+redraw();
 
 </script>
 
