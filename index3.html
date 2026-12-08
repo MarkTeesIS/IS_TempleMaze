@@ -9,32 +9,44 @@ html, body {
     height:100%;
     overflow:hidden;
     touch-action:none;
+    overscroll-behavior:none;
     background:transparent;
 }
+
 canvas {
     display:block;
     width:100vw;
     height:100vh;
+    touch-action:none;
 }
 </style>
 </head>
+
 <body>
 <canvas id="game"></canvas>
+
 <script>
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+canvas.width = 1920;
+canvas.height = 1080;
+
 const BASE_WIDTH = 1920;
 const BASE_HEIGHT = 1080;
 
-canvas.width = BASE_WIDTH;
-canvas.height = BASE_HEIGHT;
+canvas.addEventListener("pointerdown", e => e.preventDefault(), {passive:false});
+canvas.addEventListener("pointermove", e => e.preventDefault(), {passive:false});
+canvas.addEventListener("pointerup", e => e.preventDefault(), {passive:false});
+canvas.addEventListener("pointercancel", e => e.preventDefault(), {passive:false});
+
 
 let maskImage = new Image();
-maskImage.src = "images/mask.png";
+maskImage.src = "images/pickaxe.png";
 
-let mummyImage = new Image();
-mummyImage.src = "images/mummy.png";
+let caveImage = new Image();
+caveImage.src = "images/cave.png";
+
 
 const maze = [
     "#####################",
@@ -46,6 +58,7 @@ const maze = [
     "#####################"
 ];
 
+
 function getScale(){
     return Math.min(
         canvas.clientWidth / BASE_WIDTH,
@@ -53,65 +66,91 @@ function getScale(){
     );
 }
 
+
 function getOffset(){
     let scale = getScale();
+
     return {
         x:(canvas.clientWidth - BASE_WIDTH * scale) / 2,
         y:(canvas.clientHeight - BASE_HEIGHT * scale) / 2
     };
 }
 
+
 const cell = Math.min(
     BASE_WIDTH / (maze[0].length + 2),
     BASE_HEIGHT / (maze.length + 2)
 );
 
-const mazeWidth = maze[0].length * cell;
-const mazeHeight = maze.length * cell;
 
-const offsetX = (BASE_WIDTH - mazeWidth) / 2;
-const offsetY = (BASE_HEIGHT - mazeHeight) / 2;
+const offsetX = (BASE_WIDTH - maze[0].length * cell) / 2;
+const offsetY = (BASE_HEIGHT - maze.length * cell) / 2;
+
 
 let player = {
-    x: offsetX + cell + cell / 2,
-    y: offsetY + cell + cell / 2,
-    width: cell * 0.45,
-    height: cell * 0.55
+    x:offsetX + cell + cell/2,
+    y:offsetY + cell + cell/2,
+    width:cell * 0.45,
+    height:cell * 0.55
 };
 
-let start = { x:player.x, y:player.y };
+
+let start = {
+    x:player.x,
+    y:player.y
+};
+
 
 let finish = {
-    x:offsetX + (19 * cell) + cell / 2,
-    y:offsetY + (5 * cell) + cell / 2
+    x:offsetX + 19 * cell + cell/2,
+    y:offsetY + 5 * cell + cell/2
 };
+
 
 let dragging = false;
 let won = false;
-
 let dragOffsetX = 0;
 let dragOffsetY = 0;
 
+
+function drawCenteredImage(img,x,y,w,h){
+    if(img.complete){
+        ctx.drawImage(img,x-w/2,y-h/2,w,h);
+    }
+}
+
+
 function draw(){
+
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,canvas.width,canvas.height);
 
     let scale = getScale();
-    let visualOffset = getOffset();
+    let offset = getOffset();
 
-    ctx.setTransform(scale,0,0,scale,visualOffset.x,visualOffset.y);
+    ctx.setTransform(scale,0,0,scale,offset.x,offset.y);
+
 
     for(let y=0;y<maze.length;y++){
         for(let x=0;x<maze[y].length;x++){
+
             if(maze[y][x]=="#"){
+
                 ctx.fillStyle="#1C1917";
-                ctx.fillRect(offsetX+x*cell,offsetY+y*cell,cell,cell);
-                ctx.strokeStyle = "#292524";
-                ctx.lineWidth = 4;
-                
+
+                ctx.fillRect(
+                    offsetX+x*cell,
+                    offsetY+y*cell,
+                    cell,
+                    cell
+                );
+
+                ctx.strokeStyle="#292524";
+                ctx.lineWidth=4;
+
                 ctx.strokeRect(
-                    offsetX + x * cell,
-                    offsetY + y * cell,
+                    offsetX+x*cell,
+                    offsetY+y*cell,
                     cell,
                     cell
                 );
@@ -119,31 +158,60 @@ function draw(){
         }
     }
 
-    drawCenteredImage(mummyImage,finish.x,finish.y,cell*0.7,cell*0.6);
+
+    drawCenteredImage(
+        caveImage,
+        finish.x,
+        finish.y,
+        cell*0.7,
+        cell*0.6
+    );
+
+
     drawCenteredImage(
         maskImage,
         player.x,
         player.y,
-        cell * 0.55,
-        cell * 0.65
+        cell*0.55,
+        cell*0.65
     );
-
-    requestAnimationFrame(draw);
 }
 
-function checkCollision(){
-    let left=player.x-player.width/2;
-    let right=player.x+player.width/2;
-    let top=player.y-player.height/2;
-    let bottom=player.y+player.height/2;
 
-    let startCol=Math.floor((left-offsetX)/cell);
-    let endCol=Math.floor((right-offsetX)/cell);
-    let startRow=Math.floor((top-offsetY)/cell);
-    let endRow=Math.floor((bottom-offsetY)/cell);
+function redraw(){
+    draw();
+}
+
+
+function reset(){
+
+    player.x = start.x;
+    player.y = start.y;
+    dragging = false;
+
+    redraw();
+}
+
+
+function checkCollision(){
+
+    let left = player.x-player.width/2;
+    let right = player.x+player.width/2;
+    let top = player.y-player.height/2;
+    let bottom = player.y+player.height/2;
+
+
+    let startCol = Math.floor((left-offsetX)/cell);
+    let endCol = Math.floor((right-offsetX)/cell);
+
+    let startRow = Math.floor((top-offsetY)/cell);
+    let endRow = Math.floor((bottom-offsetY)/cell);
+
 
     for(let y=startRow;y<=endRow;y++){
+
         for(let x=startCol;x<=endCol;x++){
+
             if(maze[y] && maze[y][x]=="#"){
                 reset();
                 return;
@@ -151,58 +219,103 @@ function checkCollision(){
         }
     }
 
-    let distance=Math.hypot(player.x-finish.x,player.y-finish.y);
-if(distance < 20 && !won){
 
-    won = true;
+    if(
+        Math.hypot(
+            player.x-finish.x,
+            player.y-finish.y
+        ) < 20
+        &&
+        !won
+    ){
 
-    window.location.href = "complete" + Date.now();
+        won = true;
 
+        window.location.href = "complete.html?t=" + Date.now();
+
+    }
 }
 
-}
 
-function reset(){
-    player.x=start.x;
-    player.y=start.y;
-    dragging=false;
-}
 
 function getTouchPosition(e){
-    let rect=canvas.getBoundingClientRect();
-    let scale=getScale();
-    let offset=getOffset();
+
+    let rect = canvas.getBoundingClientRect();
+    let scale = getScale();
+    let offset = getOffset();
+
     return {
         x:(e.clientX-rect.left-offset.x)/scale,
         y:(e.clientY-rect.top-offset.y)/scale
     };
 }
 
-canvas.addEventListener("pointerdown",e=>{
-    let pos=getTouchPosition(e);
+
+
+canvas.addEventListener("pointerdown", e=>{
+
+    e.preventDefault();
+
+    let pos = getTouchPosition(e);
+
+
     if(Math.hypot(pos.x-player.x,pos.y-player.y)<100){
-        dragging=true;
-        dragOffsetX=player.x-pos.x;
-        dragOffsetY=player.y-pos.y;
+
+        dragging = true;
+
+        dragOffsetX = player.x-pos.x;
+        dragOffsetY = player.y-pos.y;
+
         canvas.setPointerCapture(e.pointerId);
     }
-});
 
-canvas.addEventListener("pointermove",e=>{
-    if(!dragging||won)return;
-    let pos=getTouchPosition(e);
-    player.x=pos.x+dragOffsetX;
-    player.y=pos.y+dragOffsetY;
+},{passive:false});
+
+
+
+canvas.addEventListener("pointermove", e=>{
+
+    e.preventDefault();
+
+    if(!dragging || won) return;
+
+
+    let pos = getTouchPosition(e);
+
+    player.x = pos.x + dragOffsetX;
+    player.y = pos.y + dragOffsetY;
+
+
     checkCollision();
-});
 
-canvas.addEventListener("pointerup",()=>dragging=false);
+    redraw();
 
-function drawCenteredImage(image,x,y,width,height){
-    ctx.drawImage(image,x-width/2,y-height/2,width,height);
-}
+},{passive:false});
 
-draw();
+
+
+canvas.addEventListener("pointerup", ()=>{
+
+    dragging=false;
+
+},{passive:false});
+
+
+
+canvas.addEventListener("pointercancel", ()=>{
+
+    dragging=false;
+
+},{passive:false});
+
+
+
+maskImage.onload = redraw;
+caveImage.onload = redraw;
+
+redraw();
+
 </script>
+
 </body>
 </html>
