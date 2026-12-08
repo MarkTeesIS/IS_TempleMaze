@@ -73,7 +73,12 @@ function checkCollision(){
 let l=player.x-player.width/2,r=player.x+player.width/2,t=player.y-player.height/2,b=player.y+player.height/2;
 let sc=Math.floor((l-offsetX)/cell),ec=Math.floor((r-offsetX)/cell),sr=Math.floor((t-offsetY)/cell),er=Math.floor((b-offsetY)/cell);
 for(let y=sr;y<=er;y++)for(let x=sc;x<=ec;x++)if(maze[y]&&maze[y][x]=="#"){reset();return;}
-if(Math.hypot(player.x-finish.x,player.y-finish.y)<20&&!won){won=true;window.location.href="complete"+Date.now();}
+if (Math.hypot(player.x - finish.x, player.y - finish.y) < 20 && !won) {
+
+    won = true;
+
+    window.location.href = "complete.html?t=" + Date.now();
+
 }
 
 function getTouchPosition(e){
