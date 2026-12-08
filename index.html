@@ -41,7 +41,7 @@ let maskImage=new Image();
 maskImage.src="images/pickaxe.png";
 
 let mummyImage=new Image();
-mummyImage.src="images/mummy.png";
+mummyImage.src="images/cave.png";
 
 
 const maze=[
@@ -380,8 +380,8 @@ dragging=false;
 
 
 
-maskImage.onload=draw;
-mummyImage.onload=draw;
+pickaxeImage.onload=draw;
+caveImage.onload=draw;
 
 draw();
 
